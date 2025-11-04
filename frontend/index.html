@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telco Churn Prediction Dashboard</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .dashboard-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 48px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .dashboard-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a202c;
+            margin: 0 0 12px 0;
+        }
+
+        .dashboard-subtitle {
+            font-size: 18px;
+            color: #718096;
+            margin: 0;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 24px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            color: #2d3748;
+            background: white;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #a0aec0;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: #cbd5e0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #667eea;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .toggle-label {
+            font-size: 15px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .predict-section {
+            margin-top: 48px;
+            text-align: center;
+        }
+
+        .predict-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 64px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .predict-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .predict-button:active {
+            transform: translateY(0);
+        }
+
+        .result-card {
+            margin-top: 32px;
+            padding: 32px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            border: 2px solid #e2e8f0;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0 0 12px 0;
+        }
+
+        .result-message {
+            font-size: 18px;
+            color: #4a5568;
+            margin: 0 0 16px 0;
+        }
+
+        .result-probability {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 16px 0;
+        }
+
+        .result-probability.churn {
+            color: #e53e3e;
+        }
+
+        .result-probability.stay {
+            color: #38a169;
+        }
+
+        .result-details {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 32px 24px;
+            }
+
+            .dashboard-title {
+                font-size: 28px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title" id="dashboardTitle">Telco Customer Churn Prediction</h1>
+            <p class="dashboard-subtitle" id="dashboardSubtitle">Advanced Analytics Dashboard</p>
+        </div>
+        <form id="churnForm"><!-- Customer Details Section -->
+            <div class="form-section">
+                <h2 class="section-title" id="sectionCustomer">Customer Details</h2>
+                <div class="form-grid">
+                    <div class="form-field"><label class="form-label" for="gender">Gender</label> <select
+                            class="form-select" id="gender" required>
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label">Senior Citizen</label>
+                        <div class="toggle-container">
+                            <div class="toggle-switch" id="seniorToggle"
+                                onclick="toggleSwitch('seniorToggle', 'seniorCitizen')">
+                                <div class="toggle-slider"></div>
+                            </div><span class="toggle-label" id="seniorLabel">No</span> <input type="hidden"
+                                id="seniorCitizen" value="0">
+                        </div>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="partner">Partner</label> <select
+                            class="form-select" id="partner" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="dependents">Dependents</label> <select
+                            class="form-select" id="dependents" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="tenure">Tenure (months)</label> <input
+                            type="number" class="form-input" id="tenure" placeholder="Enter tenure" min="0" required>
+                    </div>
+                </div>
+            </div><!-- Services Section -->
+            <div class="form-section">
+                <h2 class="section-title" id="sectionServices">Services</h2>
+                <div class="form-grid">
+                    <div class="form-field"><label class="form-label" for="phoneService">Phone Service</label> <select
+                            class="form-select" id="phoneService" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="multipleLines">Multiple Lines</label> <select
+                            class="form-select" id="multipleLines" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No phone service">No phone service</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="internetService">Internet Service</label>
+                        <select class="form-select" id="internetService" required>
+                            <option value="">Select option</option>
+                            <option value="DSL">DSL</option>
+                            <option value="Fiber optic">Fiber optic</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="onlineSecurity">Online Security</label>
+                        <select class="form-select" id="onlineSecurity" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="onlineBackup">Online Backup</label> <select
+                            class="form-select" id="onlineBackup" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="deviceProtection">Device Protection</label>
+                        <select class="form-select" id="deviceProtection" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="techSupport">Tech Support</label> <select
+                            class="form-select" id="techSupport" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="streamingTV">Streaming TV</label> <select
+                            class="form-select" id="streamingTV" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="streamingMovies">Streaming Movies</label>
+                        <select class="form-select" id="streamingMovies" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                </div>
+            </div><!-- Billing Information Section -->
+            <div class="form-section">
+                <h2 class="section-title" id="sectionBilling">Billing Information</h2>
+                <div class="form-grid">
+                    <div class="form-field"><label class="form-label" for="contract">Contract</label> <select
+                            class="form-select" id="contract" required>
+                            <option value="">Select contract type</option>
+                            <option value="Month-to-month">Month-to-month</option>
+                            <option value="One year">One year</option>
+                            <option value="Two year">Two year</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label">Paperless Billing</label>
+                        <div class="toggle-container">
+                            <div class="toggle-switch" id="paperlessToggle"
+                                onclick="toggleSwitch('paperlessToggle', 'paperlessBilling')">
+                                <div class="toggle-slider"></div>
+                            </div><span class="toggle-label" id="paperlessLabel">Off</span> <input type="hidden"
+                                id="paperlessBilling" value="No">
+                        </div>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="paymentMethod">Payment Method</label> <select
+                            class="form-select" id="paymentMethod" required>
+                            <option value="">Select payment method</option>
+                            <option value="Electronic check">Electronic check</option>
+                            <option value="Mailed check">Mailed check</option>
+                            <option value="Bank transfer">Bank transfer (automatic)</option>
+                            <option value="Credit card">Credit card (automatic)</option>
+                        </select>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="monthlyCharges">Monthly Charges ($)</label>
+                        <input type="number" class="form-input" id="monthlyCharges" placeholder="0.00" step="0.01"
+                            min="0" required>
+                    </div>
+                    <div class="form-field"><label class="form-label" for="totalCharges">Total Charges ($)</label>
+                        <input type="number" class="form-input" id="totalCharges" placeholder="0.00" step="0.01" min="0"
+                            required>
+                    </div>
+                </div>
+            </div><!-- Predict Button -->
+            <div class="predict-section"><button type="submit" class="predict-button" id="predictButton">Predict
+                    Churn</button>
+            </div>
+        </form><!-- Result Card -->
+        <div class="result-card" id="resultCard">
+            <h3 class="result-title">Prediction Result</h3>
+            <p class="result-message" id="resultMessage"></p>
+            <div class="result-probability" id="resultProbability"></div>
+            <p class="result-details" id="resultDetails"></p>
+        </div>
+    </div>
+    <script>
+        const defaultConfig = {
+            dashboard_title: "Telco Customer Churn Prediction",
+            dashboard_subtitle: "Advanced Analytics Dashboard",
+            section_customer: "Customer Details",
+            section_services: "Services",
+            section_billing: "Billing Information",
+            predict_button: "Predict Churn",
+            background_color: "#667eea",
+            surface_color: "#ffffff",
+            text_color: "#1a202c",
+            primary_action_color: "#667eea",
+            secondary_action_color: "#718096",
+            font_family: "Inter",
+            font_size: 16
+        };
+
+        function toggleSwitch(toggleId, inputId) {
+            const toggle = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+            const label = document.getElementById(toggleId.replace('Toggle', 'Label'));
+
+            toggle.classList.toggle('active');
+
+            const isSeniorCitizen = (toggleId === 'seniorToggle');
+
+            if (toggle.classList.contains('active')) {
+                // Active state
+                input.value = isSeniorCitizen ? '1' : 'Yes'; // SeniorCitizen uses '1', others use 'Yes'
+                label.textContent = isSeniorCitizen ? 'Yes' : 'On';
+            } else {
+                // Inactive state
+                input.value = isSeniorCitizen ? '0' : 'No'; // SeniorCitizen uses '0', others use 'No'
+                label.textContent = isSeniorCitizen ? 'No' : 'Off';
+            }
+        }
+
+       function getFormValues() {
+            // Helper function to easily get the value of any form element by ID
+            const val = (id) => document.getElementById(id).value;
+
+            return {
+                gender: val('gender'),
+                SeniorCitizen: parseInt(val('seniorCitizen')),
+                Partner: val('partner'),
+                Dependents: val('dependents'),
+                tenure: parseInt(val('tenure')),
+                PhoneService: val('phoneService'),
+                MultipleLines: val('multipleLines'),
+                InternetService: val('internetService'),
+                OnlineSecurity: val('onlineSecurity'),
+                OnlineBackup: val('onlineBackup'),
+                DeviceProtection: val('deviceProtection'),
+                TechSupport: val('techSupport'),
+                StreamingTV: val('streamingTV'),
+                StreamingMovies: val('streamingMovies'),
+                Contract: val('contract'),
+                PaperlessBilling: val('paperlessBilling'),
+                PaymentMethod: val('paymentMethod'),
+                MonthlyCharges: parseFloat(val('monthlyCharges')),
+                TotalCharges: parseFloat(val('totalCharges')),
+            };
+        }
+
+        document.getElementById('churnForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const resultCard = document.getElementById('resultCard');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultProbability = document.getElementById('resultProbability');
+            const resultDetails = document.getElementById('resultDetails');
+
+            // Clear previous results and hide card temporarily if needed
+            resultCard.classList.remove('show');
+            resultMessage.textContent = 'Predicting...';
+            resultProbability.textContent = '';
+            resultDetails.textContent = '';
+
+            const formData = getFormValues();
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with ${response.status}`);
+                }
+
+                const result = await response.json();
+                const churnProbability = result.probability_churn;
+                const predictionText = result.prediction;
+                const willChurn = churnProbability > 0.5;
+
+                // --- INTEGRATED PREDICTION DISPLAY LOGIC ---
+                resultCard.classList.add('show');
+
+                if (willChurn) {
+                    resultMessage.textContent = `Customer is likely to churn (${predictionText})`;
+                    resultProbability.textContent = (churnProbability * 100).toFixed(1) + '%';
+                    resultProbability.className = 'result-probability churn';
+                    resultDetails.textContent = 'High risk customer. Consider retention strategies such as personalized offers or improved service quality.';
+                } else {
+                    // Display probability of staying (1 - churnProbability)
+                    resultMessage.textContent = `Customer is likely to stay (${predictionText})`;
+                    resultProbability.textContent = ((1 - churnProbability) * 100).toFixed(1) + '%';
+                    resultProbability.className = 'result-probability stay';
+                    resultDetails.textContent = 'Low risk customer. Continue providing excellent service to maintain satisfaction.';
+                }
+                // --- END INTEGRATED LOGIC ---
+
+            } catch (error) {
+                console.error("Error during prediction:", error);
+
+                // Display error message
+                resultCard.classList.add('show');
+                resultMessage.textContent = "Error: Could not connect to the prediction API.";
+                resultProbability.textContent = "N/A";
+                resultProbability.className = 'result-probability churn'; // Use churn style for error visibility
+                resultDetails.textContent = "Please ensure the FastAPI server is running at http://127.0.0.1:8000.";
+            }
+
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.surface_color || defaultConfig.surface_color,
+                            set: (value) => {
+                                config.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                            set: (value) => {
+                                config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                            set: (value) => {
+                                config.secondary_action_color = value;
+                                window.elementSdk.setConfig({ secondary_action_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || defaultConfig.font_family,
+                        set: (value) => {
+                            config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || defaultConfig.font_size,
+                        set: (value) => {
+                            config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["dashboard_title", config.dashboard_title || defaultConfig.dashboard_title],
+                    ["dashboard_subtitle", config.dashboard_subtitle || defaultConfig.dashboard_subtitle],
+                    ["section_customer", config.section_customer || defaultConfig.section_customer],
+                    ["section_services", config.section_services || defaultConfig.section_services],
+                    ["section_billing", config.section_billing || defaultConfig.section_billing],
+                    ["predict_button", config.predict_button || defaultConfig.predict_button]
+                ])
+            });
+        }
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'998ec5afd011614f',t:'MTc2MjIwMzMyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
