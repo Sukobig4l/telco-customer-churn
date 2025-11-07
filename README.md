@@ -5,7 +5,7 @@ A machine learning project that predicts customer churn in a telecom company bas
 ## 🔍 Project Overview
 - Built using **Python**, **scikit-learn**, and **FastAPI**
 - Predicts whether a customer will churn or stay
-- Includes a **REST API** and a **React UI** for user interaction
+- Includes a **REST API** and a **HTML, CSS, and Vanilla JavaScript**. for user interaction
 
 ## 📁 Project Structure
 telco-customer-churn/
@@ -41,3 +41,9 @@ pip install -r ../requirements.txt
 cd api
 uvicorn main:app --reload
 
+4. Run the Vanilla JavaScript Frontend (UI)
+Open the HTML File:
+Keep the FastAPI server running.
+Navigate to the frontend/ directory in your file explorer.
+Launch in Browser:
+Double-click on the main HTML file to open the user interface in your web browser. The JavaScript code will communicate with the backend running on http://127.0.0.1:8000.
